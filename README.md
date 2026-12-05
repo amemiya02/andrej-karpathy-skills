@@ -1,16 +1,14 @@
-# Karpathy-Inspired Claude Code Guidelines
+# Karpathy-Inspired Claude Code Guidelines: Build and Explain
 
-> Check out my new project [Multica](https://github.com/multica-ai/multica) — an open-source platform for running and managing coding agents with reusable skills.
->
-> Follow me on X: [https://x.com/jiayuan_jy](https://x.com/jiayuan_jy)
+> Based on [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills). This version adds a fifth principle from Andrej's [newer post on understanding LLM outputs](https://x.com/karpathy/status/2105819303471976479).
 
-A single `CLAUDE.md` file to improve Claude Code behavior, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+A single `CLAUDE.md` file (also as `AGENTS.md`, and packaged as the `karpathy-build-and-explain` skill) to improve Claude Code behavior, derived from Andrej Karpathy's observations on [LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) and on [understanding LLM outputs](https://x.com/karpathy/status/2105819303471976479).
 
 English | [简体中文](./README.zh.md)
 
 ## The Problems
 
-From Andrej's post:
+From Andrej's first post:
 
 > "The models make wrong assumptions on your behalf and just run along with them without checking. They don't manage their confusion, don't seek clarifications, don't surface inconsistencies, don't present tradeoffs, don't push back when they should."
 
@@ -18,9 +16,15 @@ From Andrej's post:
 
 > "They still sometimes change/remove comments and code they don't sufficiently understand as side effects, even if orthogonal to the task."
 
+From Andrej's newer post:
+
+> "We'll be spending a lot more time trying to understand the outputs of language models."
+
+As agents do more of the legwork, the human's work moves up to oversight and understanding. Andrej's tips form a ladder, each rung "even better" than the last: plain writing in the controlled language ASD-STE100 (or "80% of the way" to it), then diagrams, then interactive HTML pages, then bespoke explainer videos. Code is now cheap enough that large, custom, discardable artifacts make sense.
+
 ## The Solution
 
-Four principles in one file that directly address these issues:
+Five principles in one file that directly address these issues:
 
 | Principle | Addresses |
 |-----------|-----------|
@@ -28,8 +32,9 @@ Four principles in one file that directly address these issues:
 | **Simplicity First** | Overcomplication, bloated abstractions |
 | **Surgical Changes** | Orthogonal edits, touching code you shouldn't |
 | **Goal-Driven Execution** | Leverage through tests-first, verifiable success criteria |
+| **Explain for Understanding** | Walls of text, results that are hard to read or check, wrong output format |
 
-## The Four Principles in Detail
+## The Five Principles in Detail
 
 ### 1. Think Before Coding
 
@@ -96,38 +101,83 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let the LLM loop independently. Weak criteria ("make it work") require constant clarification.
 
+### 5. Explain for Understanding
+
+**The human must understand your output. Pick the format that makes it easiest to understand.**
+
+Each format is better than the one before it:
+
+| Format | From Andrej's post |
+|--------|--------------------|
+| 1. Writing | Write in ASD-STE100, or about "80% of the way" to it, because the spec is stringent |
+| 2. Diagram | Easier to process, parse, and understand than writing |
+| 3. Web page | Output in HTML for a beautiful, interactive page |
+| 4. Explainer video | A custom video, for example in 3Blue1Brown style, with TTS narration (ElevenLabs, or a free local alternative) |
+
+Intelligence and code are now abundant, so large, custom, discardable artifacts make sense. These artifacts do not conflict with Simplicity First and Surgical Changes, which govern the code you ship. Keep them out of the codebase unless asked.
+
+Writing rules (from ASD-STE100):
+
+- Procedural sentences at most 20 words, descriptive sentences at most 25
+- One instruction in each sentence
+- At most 6 sentences in each paragraph, one topic in each paragraph
+- Noun clusters at most 3 words
+- Imperative and simple tenses; no "is closing" or "has closed"
+- Active voice in procedures
+- One meaning for each word; the same word for the same thing every time
+- Approved words: "use", "start", "make sure", "before" — not "utilize", "commence", "ensure", "prior to"
+- Keep "the", "a", and "this"
+- Vertical lists for complex text
+- Safety instructions: the command first, then the risk
+
+![ASD-STE100 overview sheet](assets/asd-ste100-overview.png)
+
+*The ASD-STE100 overview sheet from [Andrej's post](https://x.com/karpathy/status/2105819303471976479). A text copy is in [`skills/karpathy-build-and-explain/references/asd-ste100.md`](skills/karpathy-build-and-explain/references/asd-ste100.md).*
+
+**The test:** Does the user understand your output after one read?
+
 ## Install
 
 **Option A: Claude Code Plugin (recommended)**
 
 From within Claude Code, first add the marketplace:
 ```
-/plugin marketplace add forrestchang/andrej-karpathy-skills
+/plugin marketplace add amemiya02/andrej-karpathy-skills
 ```
 
 Then install the plugin:
 ```
-/plugin install andrej-karpathy-skills@karpathy-skills
+/plugin install andrej-karpathy-skills@amemiya02-karpathy-skills
 ```
 
-This installs the guidelines as a Claude Code plugin, making the skill available across all your projects.
+This installs the guidelines as a Claude Code plugin, making the skill available across all your projects. If you installed the original plugin, uninstall it first so the two skills do not overlap:
+```
+/plugin uninstall andrej-karpathy-skills@karpathy-skills
+```
 
 **Option B: CLAUDE.md (per-project)**
 
 New project:
 ```bash
-curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
+curl -o CLAUDE.md https://raw.githubusercontent.com/amemiya02/andrej-karpathy-skills/main/CLAUDE.md
 ```
 
 Existing project (append):
 ```bash
 echo "" >> CLAUDE.md
-curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+curl https://raw.githubusercontent.com/amemiya02/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+```
+
+**Option C: AGENTS.md (Codex and other agents, per-project)**
+
+For tools that read `AGENTS.md`, use the same guidelines:
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/amemiya02/andrej-karpathy-skills/main/AGENTS.md
 ```
 
 ## Using with Cursor
 
-This repository includes a committed Cursor project rule ([`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc)) so the same guidelines apply when you open the project in Cursor. See **[CURSOR.md](CURSOR.md)** for setup, using the rule in other projects, and how this relates to Claude Code.
+This repository includes a committed Cursor project rule ([`.cursor/rules/karpathy-build-and-explain.mdc`](.cursor/rules/karpathy-build-and-explain.mdc)) so the same guidelines apply when you open the project in Cursor. See **[CURSOR.md](CURSOR.md)** for setup, using the rule in other projects, and how this relates to Claude Code.
 
 ## Key Insight
 
@@ -137,6 +187,8 @@ From Andrej:
 
 The "Goal-Driven Execution" principle captures this: transform imperative instructions into declarative goals with verification loops.
 
+The newer post adds the other half. Intelligence and code are now abundant, so it makes sense to build custom, discardable software just to understand something — a web app or an explainer video that would never have been worth making before. The "Explain for Understanding" principle captures this: the result is not done until a human understands it.
+
 ## How to Know It's Working
 
 These guidelines are working if you see:
@@ -145,6 +197,7 @@ These guidelines are working if you see:
 - **Fewer rewrites due to overcomplication** — Code is simple the first time
 - **Clarifying questions come before implementation** — Not after mistakes
 - **Clean, minimal PRs** — No drive-by refactoring or "improvements"
+- **Results you understand on the first read** — Short, plain summaries, and a diagram or page when the content calls for one
 
 ## Customization
 
